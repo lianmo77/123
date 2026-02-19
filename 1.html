@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>玩不过就耍赖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            overflow: hidden;
+        }
+
+        .question {
+            font-size: 3rem;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .gif-container {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .gif-container img {
+            width: 282px;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .button-area {
+            position: relative;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform-origin: center;
+            white-space: nowrap;
+        }
+
+        .agree {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        .disagree {
+            background-color: #ffffff;
+            color: #666;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            text-align: center;
+            animation: popup 0.5s ease;
+        }
+
+        .modal-content h2 {
+            color: #ff6b6b;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .modal-content img {
+            max-width: 200px;
+            border-radius: 10px;
+        }
+
+        @keyframes popup {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .question { font-size: 2rem; }
+            .gif-container img { width: 200px; }
+            .button-area { flex-direction: column; gap: 20px; }
+            .btn { padding: 12px 30px; font-size: 1.2rem; }
+            .modal-content h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="question">做我女朋友叭？</h1>
+
+    <div class="gif-container">
+        <img src="https://s1.aigei.com/src/img/gif/51/51cc622eed6041fcabb000a1be09a008.gif?imageMogr2/auto-orient/thumbnail/!282x184r/gravity/Center/crop/282x184/quality/85/%7CimageView2/2/w/282&e=2051020800&token=P7S2Xpzfz11vAkASLTkfHN7Fw-oOZBecqeJaxypL:f2N3QYCrObskWOiq4dSxBa8hMHU=" alt="可爱动图">
+    </div>
+
+    <div class="button-area">
+        <button class="btn agree" id="agreeBtn">同意</button>
+        <button class="btn disagree" id="disagreeBtn">不同意</button>
+    </div>
+
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <h2>太好了！❤️</h2>
+            <p>我就知道你会同意的～</p>
+            <img src="https://imgs.qiubiaoqing.com/qiubiaoqing/imgs/68cef3d18323bga7.jpeg" alt="表情包">
+        </div>
+    </div>
+
+    <div class="modal" id="disagreeModal">
+        <div class="modal-content">
+            <h2 id="disagreeTitle">😜</h2>
+            <p id="disagreeText"></p>
+        </div>
+    </div>
+
+    <script>
+        const agreeBtn = document.getElementById('agreeBtn');
+        const disagreeBtn = document.getElementById('disagreeBtn');
+        const successModal = document.getElementById('successModal');
+        const disagreeModal = document.getElementById('disagreeModal');
+        const disagreeTitle = document.getElementById('disagreeTitle');
+        const disagreeText = document.getElementById('disagreeText');
+
+        let disagreeCount = 0; // 不同意点击次数
+        let agreeScale = 1;    // 同意按钮缩放比例
+        let disagreeScale = 1; // 不同意按钮缩放比例
+        const jumpCount = 8;   // 点击8次跳转，可自定义
+        const jumpLink = 'https://music.163.com/#/song?id=189986'; // 跳转链接
+
+        // 同意按钮点击事件
+        agreeBtn.addEventListener('click', () => {
+            successModal.style.display = 'flex';
+        });
+
+        // 不同意按钮点击事件
+        disagreeBtn.addEventListener('click', () => {
+            disagreeCount++; // 次数+1
+
+            // 第8次点击直接跳转，不执行后续缩放和弹窗
+            if (disagreeCount === jumpCount) {
+                window.open(jumpLink, '_blank'); // 新窗口打开链接，也可改_self覆盖当前页
+                return;
+            }
+
+            // 同意按钮持续变大（最大3倍）
+            agreeScale += 0.15;
+            if (agreeScale > 3) agreeScale = 3;
+            // 不同意按钮持续变小（最小0.2倍）
+            disagreeScale -= 0.15;
+            if (disagreeScale < 0.2) disagreeScale = 0.2;
+
+            // 应用缩放效果
+            agreeBtn.style.transform = `scale(${agreeScale})`;
+            disagreeBtn.style.transform = `scale(${disagreeScale})`;
+
+            // 不同次数的弹窗提示文案
+            let title, text;
+            switch (disagreeCount) {
+                case 1: title = '😜'; text = '快同意！'; break;
+                case 2: title = '⚠️'; text = '事不过三！'; break;
+                case 3: title = '😠'; text = '再不同意我就要发脾气啦!'; break;
+                case 4: title = '🥺'; text = '求你啦 快同意叭！'; break;
+                case 5: title = '😭'; text = '别拒绝我好不好～'; break;
+                case 6: title = '💔'; text = '我的心都碎啦！'; break;
+                case 7: title = '⚡'; text = '最后一次机会咯！'; break;
+                default: title = '🥺'; text = '快同意我嘛～'; break;
+            }
+
+            // 更新弹窗内容并显示
+            disagreeTitle.textContent = title;
+            disagreeText.textContent = text;
+            disagreeModal.style.display = 'flex';
+            // 3秒后自动关闭弹窗
+            setTimeout(() => disagreeModal.style.display = 'none', 3000);
+        });
+
+        // 点击弹窗外部区域关闭弹窗
+        function closeModalOnOutsideClick(modal) {
+            modal.addEventListener('click', e => {
+                if (e.target === modal) modal.style.display = 'none';
+            });
+        }
+        closeModalOnOutsideClick(successModal);
+        closeModalOnOutsideClick(disagreeModal);
+    </script>
+</body>
+</html>
